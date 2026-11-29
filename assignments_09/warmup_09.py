@@ -57,3 +57,7 @@ def safe_upsert(supabase,records):
     )
     print(len(response.data))
 safe_upsert(supabase,records)
+
+                                                #Idempotency#
+#Q1#
+#Idempotency matters for a data pipeline because we may need to run the same data multiple times. If a record already exists, we can update it or create a new one if it doesn't already exsist without creating a duplicate. A real world example of a non-idempotent pipeline would be  if a script crashes after inserting half of the records. When we run it again it could raise an error becuase some of the records already exsist, instead of continuing to load the rest of the data.#
