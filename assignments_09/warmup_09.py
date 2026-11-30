@@ -18,19 +18,19 @@ def get_client():
 # Row Level Security(RLS) is a form of security that allows us to control which rows a user can access. We disabled it for this course to make reading & writing data easier without creating access policies. A real world example of when we would need to enable RLS would be a banking app where users should only be able to see their own banking info and not someone else's.
                                             #supabase-py CRUD#
 #Q1#
-# def insert_test_record(supabase):
-#     record = {
-#         "date": "2026-11-27",
-#         "temperature_2m_max": 10.0,
-#         "temperature_2m_min": 5.0,
-#         "precipitation_sum" : 0.0,
-#         "wind_speed_10m_max" : 7.1
+def insert_test_record(supabase):
+    record = {
+        "date": "2026-11-27",
+        "temperature_2m_max": 10.0,
+        "temperature_2m_min": 5.0,
+        "precipitation_sum" : 0.0,
+        "wind_speed_10m_max" : 7.1
 
-#     }
-#     response = supabase.table("weather_raw").insert(record).execute()
-#     print(response.data)
+    }
+    response = supabase.table("weather_raw").insert(record).execute()
+    print(response.data)
 supabase = get_client()
-# insert_test_record(supabase)
+insert_test_record(supabase)
 # If we ran the function twice, it would raise an error because a row with the same primary key already exsists. To make it safe to run multiple times in the future, I would use upsert  so it updates exsisiting records.#
 #Q2#
 def get_records_by_date_range(supabase,start,end):
