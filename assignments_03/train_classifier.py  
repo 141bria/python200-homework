@@ -16,6 +16,7 @@ from sklearn.metrics import (
     classification_report,
     confusion_matrix,
     ConfusionMatrixDisplay,
+    f1_score,
 )
 url = "https://archive-api.open-meteo.com/v1/archive"
 params = {
@@ -96,8 +97,8 @@ metadata = {
     "sklearn_version": sklearn.__version__,
     "features": list(X.columns),
     "label": "good_for_running",
-    "test_accuracy": 0.939,
-    "test_f1": 0.940,
+    "test_accuracy": accuracy_score(y_test, knn.predict(X_test)),
+    "test_f1": f1_score(y_test, knn.predict(X_test)), 
     "label_rule": {
         "temperature_2m_max": "7 to 26 C",
         "temperature_2m_min": ">= 0 C",
