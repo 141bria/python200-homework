@@ -135,7 +135,7 @@ disp.plot(colorbar=False)
 plt.title("logreg_confusion_matrix")
 plt.savefig('outputs/logreg_confusion_matrix.png')
 plt.show()
-# There were 7 False Negatives(meaning the model incorrectly predicted it was a bad day to run when it wasn't) and 9 False Positives (meaning the model incorrectly predicted it was a good day to run when it wasn't)#
+# There were 7 False Negatives(meaning the model incorrectly predicted it was a bad day to run when it wasn't) and 9 False Positives (meaning the model incorrectly predicted it was a good day to run when it wasn't). A false positive would matter more for a running app because it would recommend someone to run on a bad day#
                             #joblib#
 #Q1#
 #Saving/dumping it#
