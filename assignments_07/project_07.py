@@ -130,30 +130,31 @@ agent = CodeAgent(
 )
 
 #Task 3#
-queries = [
-    "Load the happiness data and tell me its shape and column names.",
-    "Summarize the happiness_score column.",
-    "What is the correlation between gdp_per_capita and happiness_score? Is it statistically significant?",
-    "Show me the top 5 happiest countries in 2020.",
-    "Plot happiness_score over the years as a line chart, with one line per region. Save the plot to outputs/happiness_by_region.png.",
-]
+if __name__ == "__main__":
+    queries = [
+        "Load the happiness data and tell me its shape and column names.",
+        "Summarize the happiness_score column.",
+        "What is the correlation between gdp_per_capita and happiness_score? Is it statistically significant?",
+        "Show me the top 5 happiest countries in 2020.",
+        "Plot happiness_score over the years as a line chart, with one line per region. Save the plot to outputs/happiness_by_region.png.",
+    ]
 
-for query in queries:
-    print(f"\n--- Query: {query} ---")
-    response = agent.run(query, reset=False)
-    print(response)
+    for query in queries:
+        print(f"\n--- Query: {query} ---")
+        response = agent.run(query, reset=False)
+        print(response)
 
-#Task 4#
-# My query 1
-my_query_1 = "What are the top 3 countires that experienced freedom to make life choices in 2019"   # replace with your question
-response_1 = agent.run(my_query_1, reset=False)
-print(response_1)
-# Comment: Did this trigger tool use, code generation, or both?
-# For Query 1 it used a tool, specifically the get_top_n_countries()#
-# My query 2
-my_query_2 = "What is the average healthy life expectany in the United States in 2019 and 2020? Which year had a higher average?pytho "   # replace with your question
-response_2 = agent.run(my_query_2, reset=False)
-print(response_2)
+    #Task 4#
+    # My query 1
+    my_query_1 = "What are the top 3 countires that experienced freedom to make life choices in 2019"   # replace with your question
+    response_1 = agent.run(my_query_1, reset=False)
+    print(response_1)
+    # Comment: Did this trigger tool use, code generation, or both?
+    # For Query 1 it used a tool, specifically the get_top_n_countries()#
+    # My query 2
+    my_query_2 = "What is the average healthy life expectany in the United States in 2019 and 2020? Which year had a higher average?pytho "   # replace with your question
+    response_2 = agent.run(my_query_2, reset=False)
+    print(response_2)
 # Comment: Did this trigger tool use, code generation, or both?
 # For Query 2 it used both.  It used an exsisiting tool to find the data, then wrote its own code and compared the results.#
 

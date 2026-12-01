@@ -258,6 +258,8 @@ def compute_correlation(self, col1: str, col2: str):
     Compute the Pearson correlation between two columns in the loaded DataFrame.
     Returns the correlation coefficient and p-value.
     """
+    if self.df is None:
+        return {"error": f"No CSV was loaded."}
     try:
         bike_commute = self.df
         print("CSV loaded succesfully")
