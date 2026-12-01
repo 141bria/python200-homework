@@ -149,8 +149,9 @@ tools_q3 = [
                 },
                     "required":["celsius"]
                 }
+        }
             },
-
+{
                 'type': 'function',
                 'function': {
                     'name': 'get_current_time',
@@ -205,6 +206,9 @@ def run_agent1(user_prompt: str) -> str:
             # In this example we only have one tool: get_current_time
             if function_name == 'get_current_time':
                 tool_result = get_current_time()
+            elif function_name == "celsius_to_fahrenheit":
+                args = json.loads(tool_call.function.arguments)
+                tool_result = celsius_to_fahrenheit(args["celsius"])
             else:
                 tool_result = f'Error: unknown tool {function_name}.'
 
