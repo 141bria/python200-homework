@@ -42,10 +42,11 @@ for q in questions:
     print(f"\nQ:{q}")
     response = query_engine.query(q)
     print("A:", response)
-for node_with_score in response.source_nodes:
-        print(f"Similarity Score:{node_with_score.score:.4f}")
-        print(f"Text Snippet:{node_with_score.node.get_content()[:200]}")
-        print("-"*30)
+    for node_with_score in response.source_nodes:
+            print("Document:", node_with_score.node.metadata["file_name"])
+            print(f"Similarity Score:{node_with_score.score:.4f}")
+            print(f"Text Snippet:{node_with_score.node.get_content()[:200]}")
+            print("-"*30)
 #The assistant sounded confident and accurate in its responses. Since I had already reviewed the documents, I could tell that it was pulling information from the material provided. I even double-checked the wholesale information to make sure it was correct. None of the answers surprised me.#
 
 # Step 5#
