@@ -673,6 +673,7 @@ def compute_correlation(col1: str, col2: str) -> dict:
     A dictionary with the correlation results.
     """
     return csv_backend.compute_correlation(col1,col2)
+#Smolagents automatically uses the function name, type hint, & docstrings to generate the tool description and schema versus me having to manually write the JSON schema like I did in Q4.#
 print(compute_correlation.description)
 #Q8#
 from smolagents import ToolCallingAgent, OpenAIServerModel, tool
