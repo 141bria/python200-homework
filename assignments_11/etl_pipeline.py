@@ -1,3 +1,4 @@
+#Video :https://youtu.be/iecnPMYtpv8#
 #Setting Up#
 import os
 import json
@@ -59,7 +60,7 @@ def load_raw(records) -> None:
         .upsert(records,on_conflict="date")
         .execute()
     )
-    print(f"Upserted {len(response.data)}rows into weather_raw")
+    print(f"Upserted {len(response.data)} rows into weather_raw")
 
 #Transform Task#
 @task
@@ -72,34 +73,68 @@ def transform(raw_records:list) -> list:
     to_enrich = []
     enriched_data = [d["date"] for d in response.data] 
     for r in raw_records:
-            if r["date"] not in enriched_data:
-                to_enrich.append(r)
+        if r["date"] not in enriched_data:
+            to_enrich.append(r)
+
     classifier = WeatherClassifier("models/weather_classifier.pkl")
     predictions = classifier.predict(to_enrich)
+    enrichment_records = []
     for i, p in enumerate(predictions):
-         label = p.label 
-         probability = p.probability
-         weather_record = to_enrich[i]
-         user_message = (
-              f"Date:{weather_record["date"]}\n"
-              f"High:{weather_record["temperature_2m_max"]}°C, Low:{weather_record["temperature_2m_min"]}°C\n"
-              f"Precipitation:{weather_record["precipitation_sum"]}mm\n"
-              f"Max Wind Speed:{weather_record["wind_speed_10m_max"]}km/h\n"
-              f"Model predicition:{label}confidence:{probability:.0%}"
-         )
-         try:
-              response = openai_client.chat.completions.create(
-                   model="gpt-4o-mini",
-                   messages=[
-                        {"role":"system","content":SYSTEM_PROMPT},
-                        {"role":"user","content":user_message},
-                   ]
-              )
-              weather_record["llm_summary"]= response.choices[0].message.content.strip() or "Recommendation not available"
-         except Exception as e:
-              print(f"LLM error on {weather_record["date"]}: {e}")
-              weather_record["llm_summary"] = "Recommendation not available"
-    if(i+1)% 50 == 0:
-                   print(f"LLM enriched{i+1}/{len(enriched_data)}records")
-                   print(f"Transform complete:{len(to_enrich)}records enriched")
-                   return to_enrich
+        label = p.label 
+        probability = p.probability
+        weather_record = to_enrich[i]
+        user_message = (
+            f'Date:{weather_record["date"]}\n'
+            f'High:{weather_record["temperature_2m_max"]}°C, Low:{weather_record["temperature_2m_min"]}°C\n'
+            f'Precipitation:{weather_record["precipitation_sum"]}mm\n'
+            f'Max Wind Speed:{weather_record["wind_speed_10m_max"]}km/h\n'
+            f'Model prediction:{label} confidence:{probability:.0%}'
+        )
+        enriched_record = {
+            "date": weather_record["date"], 
+            "good_for_running": label == "good", 
+            "confidence": probability,
+            "llm_summary": None
+        }
+        try:
+            response = openai_client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[
+                    {"role":"system","content":SYSTEM_PROMPT},
+                    {"role":"user","content":user_message},
+                ]
+            )
+            enriched_record["llm_summary"] = response.choices[0].message.content.strip() or "Recommendation not available"
+        except Exception as e:
+            print(f"LLM error for {weather_record['date']}: {e}")
+            enriched_record["llm_summary"] = "Recommendation not available"
+        enrichment_records.append(enriched_record)
+        if (i+1) % 50 == 0:
+            print(f"LLM enriched {i+1}/{len(to_enrich)} records")
+
+    print(f"Transform complete: {len(enrichment_records)} records enriched")
+    return enrichment_records
+
+#Load enriched task#
+@task(retries=2, retry_delay_seconds=5)
+def load_enriched(enrichment_records):
+    if not enrichment_records:
+        print(f"There's nothing to load")
+        return
+    response = (
+        supabase.table("weather_enriched")
+        .upsert(enrichment_records,on_conflict="date")
+        .execute()
+    )
+    print(f"Upserted{len(response.data)} records into weather_enriched")
+#Flow Task#
+from prefect import flow
+@flow(log_prints=True)
+def etl_pipeline():
+    raw_records = extract()
+    load_raw(raw_records)
+    enrichment_records = transform(raw_records)
+    load_enriched(enrichment_records)
+    print("Pipeline complete.")
+if __name__ == "__main__":
+    etl_pipeline()
